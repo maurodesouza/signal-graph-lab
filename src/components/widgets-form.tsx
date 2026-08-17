@@ -1,3 +1,4 @@
+import { Button } from "#/components/ui/button";
 import { isWidgetType, widgetsMap } from "#/components/widgets/widgets";
 import { actions } from "#/lib/command";
 
@@ -39,12 +40,7 @@ export function WidgetsForm() {
                 className="rounded border border-gray-300 p-2"
             />
 
-            <button
-                type="submit"
-                className="rounded bg-blue-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
-            >
-                Add
-            </button>
+            <Button type="submit">Add</Button>
         </form>
     );
 }

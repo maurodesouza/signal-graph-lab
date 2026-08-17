@@ -4,9 +4,13 @@ import { Decrement } from "./decrement";
 
 declare module "#/components/widgets/types/signals" {
     interface Signals {
-        decrement: undefined;
+        decrement: number;
     }
 }
+
+export type DecrementEmitConfig = {
+    step: number;
+};
 
 export const decrementDefinition = defineWidget({
     name: "Decrement",
@@ -18,6 +22,20 @@ export const decrementDefinition = defineWidget({
     emits: [
         {
             name: "decrement",
+            schema: {
+                type: "object",
+                properties: {
+                    step: {
+                        type: "number",
+                        title: "Step",
+                        description: "Value emitted on each decrement.",
+                        default: 1,
+                    },
+                },
+            },
+            defaults: {
+                step: 1,
+            } as DecrementEmitConfig,
         },
     ],
     receives: [],

@@ -1,12 +1,19 @@
+import { observer } from "mobx-react";
+import { Button } from "#/components/ui/button";
 import { actions } from "#/lib/command";
 import type { WidgetProps } from "../types/widgets";
+import { useWidgetInstance } from "../use-widget-instance";
 import { Widget } from "../widget/widget";
 
-export function Increment(props: WidgetProps) {
+export const Increment = observer(function Increment(props: WidgetProps) {
+    const widget = useWidgetInstance<"increment">(props.id);
+    const step = widget?.emitters.get("increment")?.config.step ?? 1;
+
     function handleClick() {
         actions.widgets.send.signal({
             widgetId: props.id,
             signal: "increment",
+            payload: step,
         });
     }
 
@@ -23,12 +30,10 @@ export function Increment(props: WidgetProps) {
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>
-                        <button type="button" onClick={handleClick}>
-                            +
-                        </button>
+                        <Button onClick={handleClick}>+</Button>
                     </Widget.Centered>
                 </Widget.View>
             </Widget.Container>
         </Widget.Provider>
     );
-}
+});

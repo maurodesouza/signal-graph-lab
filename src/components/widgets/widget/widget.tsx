@@ -1,5 +1,6 @@
 import type React from "react";
 import { createContext, useContext, useState } from "react";
+import { Button } from "#/components/ui/button";
 import { actions } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 import { twx } from "#/utils/tailwind";
@@ -55,13 +56,9 @@ function EditButton() {
     }
 
     return (
-        <button
-            type="button"
-            className="p-1 rounded-md hover:bg-gray-200"
-            onClick={handleClick}
-        >
+        <Button variant="ghost" size="sm" onClick={handleClick}>
             Edit
-        </button>
+        </Button>
     );
 }
 
