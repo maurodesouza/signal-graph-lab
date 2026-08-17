@@ -1,5 +1,5 @@
 import React from "react";
-import type { Renderable } from "#/types/rendarable";
+import type { Renderable } from "#/types/renderable";
 
 type FlexibleRenderProps = {
     render?: Renderable;
