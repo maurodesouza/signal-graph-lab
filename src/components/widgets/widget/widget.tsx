@@ -1,8 +1,10 @@
 import type React from "react";
 import { createContext, useContext, useState } from "react";
 import { actions } from "#/lib/command";
+import { signalGraphStore } from "#/stores/signal-graph-store";
 import { twx } from "#/utils/tailwind";
 import { ConfigPanel } from "../config-panel";
+import { widgetsMap } from "../widgets";
 
 type WidgetContexteState = {
     id: string;
@@ -63,12 +65,21 @@ function EditButton() {
     );
 }
 
+function Icon({ size = 16 }: { size?: number }) {
+    const { id } = useWidget();
+    const widget = signalGraphStore.$widgetsMap.byId[id];
+    const IconComponent = widget ? widgetsMap[widget.type]?.icon : null;
+    if (!IconComponent) return null;
+    return <IconComponent size={size} />;
+}
+
 export const Widget = {
     Provider: WidgetProvider,
     Container,
     Header,
     View,
     Centered,
+    Icon,
 
     Actions: {
         Edit: EditButton,

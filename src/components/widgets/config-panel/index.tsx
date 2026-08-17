@@ -86,22 +86,40 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                 <li key={emit.name}>
                                     {emit.name}
                                     <ul>
-                                        {availableChannels.map((channel) => (
-                                            <li key={channel.id}>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={channel.targets.has(
-                                                        widget.id,
-                                                    )}
-                                                    onChange={() =>
-                                                        onToggleReceiveChannel(
-                                                            channel.id,
-                                                        )
-                                                    }
-                                                />{" "}
-                                                {channel.widgetId}
-                                            </li>
-                                        ))}
+                                        {availableChannels.map((channel) => {
+                                            const owner =
+                                                signalGraphStore.$widgetsMap
+                                                    .byId[channel.widgetId];
+                                            const ownerDefinition = owner
+                                                ? widgetsMap[owner.type]
+                                                : null;
+                                            const OwnerIcon =
+                                                ownerDefinition?.icon;
+                                            const ownerLabel =
+                                                owner?.label ||
+                                                ownerDefinition?.name ||
+                                                channel.widgetId;
+
+                                            return (
+                                                <li key={channel.id}>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={channel.targets.has(
+                                                            widget.id,
+                                                        )}
+                                                        onChange={() =>
+                                                            onToggleReceiveChannel(
+                                                                channel.id,
+                                                            )
+                                                        }
+                                                    />{" "}
+                                                    {OwnerIcon && (
+                                                        <OwnerIcon size={14} />
+                                                    )}{" "}
+                                                    {ownerLabel}
+                                                </li>
+                                            );
+                                        })}
                                     </ul>
                                 </li>
                             );

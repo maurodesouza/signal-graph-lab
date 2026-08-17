@@ -6,7 +6,10 @@ export function Increment(props: WidgetProps) {
         <Widget.Provider id={props.id}>
             <Widget.Container>
                 <Widget.Header>
-                    <strong>Increment</strong>
+                    <span className="flex items-center gap-2">
+                        <Widget.Icon />
+                        <strong>Increment</strong>
+                    </span>
 
                     <Widget.Actions.Edit />
                 </Widget.Header>

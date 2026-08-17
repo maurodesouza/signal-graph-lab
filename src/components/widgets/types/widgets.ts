@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type React from "react";
 
 type EventDefinition = {
@@ -20,6 +21,7 @@ export type WidgetReceiveConfig = {
 export type WidgetDefinition = {
     type: string;
     name: string;
+    icon: LucideIcon;
 
     emits: EventDefinition[];
     receives: EventDefinition[];

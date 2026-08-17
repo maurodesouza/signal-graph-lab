@@ -6,7 +6,10 @@ export function Decrement(props: WidgetProps) {
         <Widget.Provider id={props.id}>
             <Widget.Container>
                 <Widget.Header>
-                    <strong>Decrement</strong>
+                    <span className="flex items-center gap-2">
+                        <Widget.Icon />
+                        <strong>Decrement</strong>
+                    </span>
 
                     <Widget.Actions.Edit />
                 </Widget.Header>

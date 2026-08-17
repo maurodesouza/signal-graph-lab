@@ -6,7 +6,10 @@ export function Counter(props: WidgetProps) {
         <Widget.Provider id={props.id}>
             <Widget.Container>
                 <Widget.Header>
-                    <strong>Counter</strong>
+                    <span className="flex items-center gap-2">
+                        <Widget.Icon />
+                        <strong>Counter</strong>
+                    </span>
 
                     <Widget.Actions.Edit />
                 </Widget.Header>
