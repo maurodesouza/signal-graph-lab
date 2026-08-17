@@ -4,7 +4,7 @@ import { incrementDefinition } from "./increment/increment-definition";
 import type { WidgetDefinition } from "./types/widgets";
 
 export const widgetsMap: Record<string, WidgetDefinition> = {
-    counter: counterDefinition,
+    counter: counterDefinition as unknown as WidgetDefinition,
     increment: incrementDefinition,
     decrement: decrementDefinition,
 };

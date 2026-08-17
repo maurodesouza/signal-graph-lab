@@ -18,7 +18,15 @@ export type WidgetReceiveConfig = {
     name: string;
 };
 
-export type WidgetDefinition = {
+export type WidgetState = Record<string, unknown>;
+
+export type SignalHandler<TState extends WidgetState> = (
+    payload: unknown,
+    state: TState,
+    config: Record<string, unknown>,
+) => void;
+
+export type WidgetDefinition<TState extends WidgetState = WidgetState> = {
     type: string;
     name: string;
     icon: LucideIcon;
@@ -26,6 +34,9 @@ export type WidgetDefinition = {
     emits: EventDefinition[];
     receives: EventDefinition[];
     render: (props: WidgetProps) => React.JSX.Element;
+
+    state?: TState;
+    on?: Record<string, SignalHandler<TState>>;
 };
 
 export type WidgetInstance = {
@@ -33,6 +44,7 @@ export type WidgetInstance = {
     type: string;
     label: string;
     config: Record<string, unknown>;
+    state: WidgetState;
 
     emitters: Map<string, WidgetEmitConfig>;
     receivers: Map<string, WidgetReceiveConfig>;

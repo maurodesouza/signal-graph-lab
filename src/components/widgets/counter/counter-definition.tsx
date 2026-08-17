@@ -2,7 +2,11 @@ import { Hash } from "lucide-react";
 import type { WidgetDefinition } from "../types/widgets";
 import { Counter } from "./counter";
 
-export const counterDefinition: WidgetDefinition = {
+type CounterState = {
+    count: number;
+};
+
+export const counterDefinition: WidgetDefinition<CounterState> = {
     name: "Counter",
     type: "counter",
     icon: Hash,
@@ -18,4 +22,17 @@ export const counterDefinition: WidgetDefinition = {
             name: "decrement",
         },
     ],
+
+    state: {
+        count: 0,
+    },
+
+    on: {
+        increment: (_payload, state, _config) => {
+            state.count++;
+        },
+        decrement: (_payload, state, _config) => {
+            state.count--;
+        },
+    },
 };

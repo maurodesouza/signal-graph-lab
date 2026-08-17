@@ -1,7 +1,12 @@
+import { observer } from "mobx-react";
+import { signalGraphStore } from "#/stores/signal-graph-store";
 import type { WidgetProps } from "../types/widgets";
 import { Widget } from "../widget/widget";
 
-export function Counter(props: WidgetProps) {
+export const Counter = observer(function Counter(props: WidgetProps) {
+    const widget = signalGraphStore.$widgetsMap.byId[props.id];
+    const count = (widget?.state.count as number | undefined) ?? 0;
+
     return (
         <Widget.Provider id={props.id}>
             <Widget.Container>
@@ -15,10 +20,10 @@ export function Counter(props: WidgetProps) {
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>
-                        <span>0</span>
+                        <span>{count}</span>
                     </Widget.Centered>
                 </Widget.View>
             </Widget.Container>
         </Widget.Provider>
     );
-}
+});

@@ -1,9 +1,11 @@
 import { observable } from "mobx";
 import { useEffect } from "react";
+import { widgetsMap } from "#/components/widgets/widgets";
 import { command } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 import type {
     AddWidgetPayload,
+    SendSignalPayload,
     SetWidgetLabelPayload,
     ToggleEmitsPayload,
     ToggleReceiveChannelPayload,
@@ -11,11 +13,17 @@ import type {
 
 export function SignalGraphHandle() {
     async function handleAddWidget(payload: AddWidgetPayload) {
+        const definition = widgetsMap[payload.type];
+        const initialState = definition?.state
+            ? observable.object(structuredClone(definition.state))
+            : observable.object({});
+
         signalGraphStore.widgets.push({
             id: crypto.randomUUID(),
             type: payload.type,
             label: payload.label,
             config: {},
+            state: initialState,
             emitters: new Map(),
             receivers: new Map(),
         });
@@ -73,6 +81,30 @@ export function SignalGraphHandle() {
         widget.label = payload.label;
     }
 
+    async function handleSendSignal(payload: SendSignalPayload) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.widgetId];
+        if (!widget) return;
+
+        const emitterConfig = widget.emitters.get(payload.signal);
+        if (!emitterConfig?.enabled) return;
+
+        const channelId = `${widget.id}:${payload.signal}`;
+        const channel = signalGraphStore.channels.get(channelId);
+        if (!channel) return;
+
+        for (const target of channel.targets.values()) {
+            const targetWidget =
+                signalGraphStore.$widgetsMap.byId[target.widgetId];
+            if (!targetWidget) continue;
+
+            const definition = widgetsMap[targetWidget.type];
+            const handler = definition?.on?.[payload.signal];
+            if (!handler) continue;
+
+            handler(payload.payload, targetWidget.state, targetWidget.config);
+        }
+    }
+
     useEffect(() => {
         const disposes = [
             command.handle("widgets.add", handleAddWidget),
@@ -83,6 +115,7 @@ export function SignalGraphHandle() {
                 handleToggleReceiveChannel,
             ),
             command.handle("widgets.config.label", handleSetWidgetLabel),
+            command.handle("widgets.send.signal", handleSendSignal),
         ];
 
         return () => {

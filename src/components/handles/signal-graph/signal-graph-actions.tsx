@@ -18,6 +18,12 @@ export type SetWidgetLabelPayload = {
     label: string;
 };
 
+export type SendSignalPayload = {
+    widgetId: string;
+    signal: string;
+    payload: any;
+};
+
 declare module "#/lib/command/global" {
     interface Actions {
         widgets: {
@@ -35,6 +41,9 @@ declare module "#/lib/command/global" {
 
             config: {
                 label: Action<SetWidgetLabelPayload>;
+            };
+            send: {
+                signal: Action<SendSignalPayload>;
             };
         };
     }
