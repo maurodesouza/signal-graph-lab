@@ -1,8 +1,14 @@
 import { Minus } from "lucide-react";
-import type { WidgetDefinition } from "../types/widgets";
+import { defineWidget } from "../define-widget";
 import { Decrement } from "./decrement";
 
-export const decrementDefinition: WidgetDefinition = {
+declare module "#/components/widgets/types/signals" {
+    interface Signals {
+        decrement: undefined;
+    }
+}
+
+export const decrementDefinition = defineWidget({
     name: "Decrement",
     type: "decrement",
     icon: Minus,
@@ -15,4 +21,4 @@ export const decrementDefinition: WidgetDefinition = {
         },
     ],
     receives: [],
-};
+});

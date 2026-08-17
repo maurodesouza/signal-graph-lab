@@ -1,4 +1,5 @@
 import { computed, observable } from "mobx";
+import type { SignalName } from "../components/widgets/types/signals";
 import type { WidgetInstance } from "../components/widgets/types/widgets";
 
 type ChannelTarget = {
@@ -8,7 +9,7 @@ type ChannelTarget = {
 type Channel = {
     id: string;
     widgetId: string;
-    signal: string;
+    signal: SignalName;
 
     targets: Map<string, ChannelTarget>;
 };
@@ -53,13 +54,15 @@ class SignalGraphStore {
     get $availableChannelMap() {
         return [...this.channels.values()].reduce(
             (acc, channel) => {
-                if (acc.perSignal[channel.signal])
-                    acc.perSignal[channel.signal].push(channel);
+                const channels = acc.perSignal[channel.signal];
+
+                if (channels) channels.push(channel);
                 else acc.perSignal[channel.signal] = [channel];
+
                 return acc;
             },
             {
-                perSignal: {} as Record<string, Channel[]>,
+                perSignal: {} as Partial<Record<SignalName, Channel[]>>,
             },
         );
     }

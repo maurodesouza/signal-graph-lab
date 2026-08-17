@@ -1,18 +1,19 @@
 import { observer } from "mobx-react";
 import { Drawer } from "#/components/drawer";
-import { widgetsMap } from "#/components/widgets/widgets";
+import type { SignalName } from "#/components/widgets/types/signals";
+import { getWidgetDefinition } from "#/components/widgets/widgets";
 import { actions } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 
 export const ConfigPanel = observer(function ConfigPanel() {
     const widget = signalGraphStore.$activeWidget;
-    const definition = widget ? widgetsMap[widget.type] : null;
+    const definition = widget ? getWidgetDefinition(widget.type) : null;
 
     function onNameChange(name: string) {
         actions.widgets.config.label({ id: widget.id, label: name });
     }
 
-    function onToggleEmits(signal: string) {
+    function onToggleEmits(signal: SignalName) {
         actions.widgets.emits.toggle({ id: widget.id, signal });
     }
 
@@ -109,7 +110,9 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                                 signalGraphStore.$widgetsMap
                                                     .byId[channel.widgetId];
                                             const ownerDefinition = owner
-                                                ? widgetsMap[owner.type]
+                                                ? getWidgetDefinition(
+                                                      owner.type,
+                                                  )
                                                 : null;
                                             const OwnerIcon =
                                                 ownerDefinition?.icon;

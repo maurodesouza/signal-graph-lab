@@ -1,11 +1,11 @@
 import { observer } from "mobx-react";
-import { signalGraphStore } from "#/stores/signal-graph-store";
 import type { WidgetProps } from "../types/widgets";
+import { useWidgetInstance } from "../use-widget-instance";
 import { Widget } from "../widget/widget";
 
 export const Counter = observer(function Counter(props: WidgetProps) {
-    const widget = signalGraphStore.$widgetsMap.byId[props.id];
-    const count = (widget?.state.count as number | undefined) ?? 0;
+    const widget = useWidgetInstance<"counter">(props.id);
+    const count = widget?.state.count ?? 0;
 
     return (
         <Widget.Provider id={props.id}>

@@ -7,7 +7,6 @@ export function Increment(props: WidgetProps) {
         actions.widgets.send.signal({
             widgetId: props.id,
             signal: "increment",
-            payload: undefined,
         });
     }
 

@@ -4,7 +4,7 @@ import { actions } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 import { twx } from "#/utils/tailwind";
 import { ConfigPanel } from "../config-panel";
-import { widgetsMap } from "../widgets";
+import { getWidgetDefinition } from "../widgets";
 
 type WidgetContexteState = {
     id: string;
@@ -68,7 +68,7 @@ function EditButton() {
 function Icon({ size = 16 }: { size?: number }) {
     const { id } = useWidget();
     const widget = signalGraphStore.$widgetsMap.byId[id];
-    const IconComponent = widget ? widgetsMap[widget.type]?.icon : null;
+    const IconComponent = widget ? getWidgetDefinition(widget.type).icon : null;
     if (!IconComponent) return null;
     return <IconComponent size={size} />;
 }

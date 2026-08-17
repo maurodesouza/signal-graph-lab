@@ -1,8 +1,14 @@
 import { Plus } from "lucide-react";
-import type { WidgetDefinition } from "../types/widgets";
+import { defineWidget } from "../define-widget";
 import { Increment } from "./increment";
 
-export const incrementDefinition: WidgetDefinition = {
+declare module "#/components/widgets/types/signals" {
+    interface Signals {
+        increment: undefined;
+    }
+}
+
+export const incrementDefinition = defineWidget({
     name: "Increment",
     type: "increment",
     icon: Plus,
@@ -15,4 +21,4 @@ export const incrementDefinition: WidgetDefinition = {
         },
     ],
     receives: [],
-};
+});

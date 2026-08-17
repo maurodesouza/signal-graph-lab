@@ -1,6 +1,6 @@
 import { observable } from "mobx";
 import { useEffect } from "react";
-import { widgetsMap } from "#/components/widgets/widgets";
+import { getWidgetDefinition } from "#/components/widgets/widgets";
 import { command } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 import type {
@@ -13,17 +13,14 @@ import type {
 
 export function SignalGraphHandle() {
     async function handleAddWidget(payload: AddWidgetPayload) {
-        const definition = widgetsMap[payload.type];
-        const initialState = definition?.state
-            ? observable.object(structuredClone(definition.state))
-            : observable.object({});
+        const definition = getWidgetDefinition(payload.type);
 
         signalGraphStore.widgets.push({
             id: crypto.randomUUID(),
             type: payload.type,
             label: payload.label,
-            config: {},
-            state: initialState,
+            config: structuredClone(definition.config ?? {}),
+            state: observable.object(structuredClone(definition.state ?? {})),
             emitters: new Map(),
             receivers: new Map(),
         });
@@ -97,8 +94,8 @@ export function SignalGraphHandle() {
                 signalGraphStore.$widgetsMap.byId[target.widgetId];
             if (!targetWidget) continue;
 
-            const definition = widgetsMap[targetWidget.type];
-            const handler = definition?.on?.[payload.signal];
+            const definition = getWidgetDefinition(targetWidget.type);
+            const handler = definition.on?.[payload.signal];
             if (!handler) continue;
 
             handler(payload.payload, targetWidget.state, targetWidget.config);

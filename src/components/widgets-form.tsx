@@ -1,4 +1,4 @@
-import { widgetsMap } from "#/components/widgets/widgets";
+import { isWidgetType, widgetsMap } from "#/components/widgets/widgets";
 import { actions } from "#/lib/command";
 
 export function WidgetsForm() {
@@ -8,15 +8,14 @@ export function WidgetsForm() {
         event.preventDefault();
 
         const formData = new FormData(event.currentTarget);
-        const type = formData.get("type") as string;
-        const label = formData.get("label") as string;
+        const type = String(formData.get("type") ?? "");
+        const label = String(formData.get("label") ?? "");
 
-        if (!type) return;
+        if (!isWidgetType(type)) return;
 
-        const fallback = widgetsMap[type].name;
         actions.widgets.add({
             type,
-            label: label || fallback,
+            label: label || widgetsMap[type].name,
         });
 
         event.currentTarget.reset();

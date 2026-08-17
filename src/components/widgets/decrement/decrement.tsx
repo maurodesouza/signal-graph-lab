@@ -7,7 +7,6 @@ export function Decrement(props: WidgetProps) {
         actions.widgets.send.signal({
             widgetId: props.id,
             signal: "decrement",
-            payload: undefined,
         });
     }
 
