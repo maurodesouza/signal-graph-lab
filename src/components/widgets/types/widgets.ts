@@ -12,3 +12,12 @@ export type WidgetDefinition = {
     receives: EventDefinition[];
     render: Renderable;
 };
+
+export type WidgetInstance = {
+    id: string;
+    type: string;
+    config: Record<string, unknown>;
+
+    emitters: string[];
+    receivers: string[];
+};
