@@ -49,22 +49,30 @@ export const ConfigPanel = observer(function ConfigPanel() {
                     />
                 </div>
 
-                <div>
-                    <strong>Emits</strong>
+                <Drawer.Divider />
 
-                    <ul>
+                <div>
+                    <strong className="block mb-2 text-sm font-semibold text-gray-700">
+                        Emits
+                    </strong>
+
+                    <ul className="flex flex-col gap-1">
                         {definition?.emits.map((emit) => {
                             const config = widget.emitters.get(emit.name);
 
                             return (
-                                <li key={emit.name}>
+                                <li
+                                    key={emit.name}
+                                    className="flex items-center gap-2 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-50"
+                                >
                                     <input
                                         type="checkbox"
                                         checked={!!config?.enabled}
                                         onChange={() =>
                                             onToggleEmits(emit.name)
                                         }
-                                    />{" "}
+                                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    />
                                     {emit.name}
                                 </li>
                             );
@@ -72,10 +80,14 @@ export const ConfigPanel = observer(function ConfigPanel() {
                     </ul>
                 </div>
 
-                <div>
-                    <strong>Receives</strong>
+                <Drawer.Divider />
 
-                    <ul>
+                <div>
+                    <strong className="block mb-2 text-sm font-semibold text-gray-700">
+                        Receives
+                    </strong>
+
+                    <ul className="flex flex-col gap-3">
                         {definition?.receives.map((emit) => {
                             const availableChannels =
                                 signalGraphStore.$availableChannelMap.perSignal[
@@ -83,9 +95,15 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                 ] ?? [];
 
                             return (
-                                <li key={emit.name}>
-                                    {emit.name}
-                                    <ul>
+                                <li
+                                    key={emit.name}
+                                    className="flex flex-col gap-1"
+                                >
+                                    <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                                        {emit.name}
+                                    </span>
+
+                                    <ul className="ml-2 flex flex-col gap-1 border-l border-gray-200 pl-3">
                                         {availableChannels.map((channel) => {
                                             const owner =
                                                 signalGraphStore.$widgetsMap
@@ -101,7 +119,10 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                                 channel.widgetId;
 
                                             return (
-                                                <li key={channel.id}>
+                                                <li
+                                                    key={channel.id}
+                                                    className="flex items-center gap-2 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-50"
+                                                >
                                                     <input
                                                         type="checkbox"
                                                         checked={channel.targets.has(
@@ -112,10 +133,14 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                                                 channel.id,
                                                             )
                                                         }
-                                                    />{" "}
+                                                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                                    />
                                                     {OwnerIcon && (
-                                                        <OwnerIcon size={14} />
-                                                    )}{" "}
+                                                        <OwnerIcon
+                                                            size={14}
+                                                            className="text-gray-400"
+                                                        />
+                                                    )}
                                                     {ownerLabel}
                                                 </li>
                                             );

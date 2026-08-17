@@ -21,7 +21,9 @@ function Close() {
     );
 }
 
-const Content = twx.div`flex-1 min-h-0 overflow-auto p-4`;
+const Content = twx.div`flex-1 min-h-0 overflow-auto p-4 flex flex-col gap-4`;
+
+const Divider = twx.div`h-px w-full bg-gray-200`;
 
 export const Drawer = {
     Container,
@@ -29,4 +31,5 @@ export const Drawer = {
     Title,
     Close,
     Content,
+    Divider,
 };
