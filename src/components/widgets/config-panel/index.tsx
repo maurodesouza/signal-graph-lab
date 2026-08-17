@@ -12,8 +12,11 @@ export const ConfigPanel = observer(function ConfigPanel() {
         actions.widgets.emits.toggle({ id: widget.id, signal });
     }
 
-    function onToggleReceives(signal: string) {
-        actions.widgets.receives.toggle({ id: widget.id, signal });
+    function onToggleReceiveChannel(channelId: string) {
+        actions.widgets.receives.channel.toggle({
+            widgetId: widget.id,
+            channelId,
+        });
     }
 
     return (
@@ -53,18 +56,32 @@ export const ConfigPanel = observer(function ConfigPanel() {
 
                     <ul>
                         {definition?.receives.map((emit) => {
-                            const config = widget.receivers.get(emit.name);
+                            const availableChannels =
+                                signalGraphStore.$availableChannelMap.perSignal[
+                                    emit.name
+                                ] ?? [];
 
                             return (
                                 <li key={emit.name}>
-                                    <input
-                                        type="checkbox"
-                                        checked={!!config?.enabled}
-                                        onChange={() =>
-                                            onToggleReceives(emit.name)
-                                        }
-                                    />{" "}
                                     {emit.name}
+                                    <ul>
+                                        {availableChannels.map((channel) => (
+                                            <li key={channel.id}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={channel.targets.has(
+                                                        widget.id,
+                                                    )}
+                                                    onChange={() =>
+                                                        onToggleReceiveChannel(
+                                                            channel.id,
+                                                        )
+                                                    }
+                                                />{" "}
+                                                {channel.widgetId}
+                                            </li>
+                                        ))}
+                                    </ul>
                                 </li>
                             );
                         })}

@@ -3,9 +3,14 @@ import type { Action } from "#/lib/command";
 
 export type AddWidgetPayload = Pick<WidgetInstance, "type">;
 
-export type ToggleEmitsAndReceivesPayload = {
+export type ToggleEmitsPayload = {
     id: string;
     signal: string;
+};
+
+export type ToggleReceiveChannelPayload = {
+    widgetId: string;
+    channelId: string;
 };
 
 declare module "#/lib/command/global" {
@@ -15,10 +20,12 @@ declare module "#/lib/command/global" {
             activate: Action<string>;
 
             emits: {
-                toggle: Action<ToggleEmitsAndReceivesPayload>;
+                toggle: Action<ToggleEmitsPayload>;
             };
             receives: {
-                toggle: Action<ToggleEmitsAndReceivesPayload>;
+                channel: {
+                    toggle: Action<ToggleReceiveChannelPayload>;
+                };
             };
         };
     }

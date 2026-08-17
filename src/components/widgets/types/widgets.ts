@@ -15,7 +15,6 @@ export type WidgetEmitConfig = {
 
 export type WidgetReceiveConfig = {
     name: string;
-    enabled: boolean;
 };
 
 export type WidgetDefinition = {
