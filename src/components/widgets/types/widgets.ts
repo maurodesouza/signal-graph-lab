@@ -1,7 +1,11 @@
-import type { Renderable } from "#/types/rendarable";
+import type React from "react";
 
 type EventDefinition = {
     name: string;
+};
+
+export type WidgetProps = {
+    id: string;
 };
 
 export type WidgetDefinition = {
@@ -10,7 +14,7 @@ export type WidgetDefinition = {
 
     emits: EventDefinition[];
     receives: EventDefinition[];
-    render: Renderable;
+    render: (props: WidgetProps) => React.JSX.Element;
 };
 
 export type WidgetInstance = {

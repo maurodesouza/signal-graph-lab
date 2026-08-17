@@ -1,8 +1,12 @@
 import type React from "react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState } from "react";
+import { actions } from "#/lib/command";
 import { twx } from "#/utils/tailwind";
+import { ConfigPanel } from "../config-panel";
 
-type WidgetContexteState = {};
+type WidgetContexteState = {
+    id: string;
+};
 
 const WidgetContext = createContext<WidgetContexteState>(
     {} as WidgetContexteState,
@@ -17,9 +21,15 @@ function useWidget() {
     return context;
 }
 
-function WidgetProvider(props: React.PropsWithChildren) {
+type WidgetProviderProps = {
+    id: string;
+};
+
+function WidgetProvider(props: React.PropsWithChildren<WidgetProviderProps>) {
+    const [id] = useState(props.id);
+
     return (
-        <WidgetContext.Provider value={{}}>
+        <WidgetContext.Provider value={{ id }}>
             {props.children}
         </WidgetContext.Provider>
     );
@@ -33,10 +43,34 @@ const View = twx.div`flex flex-col w-full h-full`;
 
 const Centered = twx.div`flex items-center justify-center w-full h-full`;
 
+function EditButton() {
+    const { id } = useWidget();
+
+    function handleClick() {
+        actions.widgets.activate(id);
+        actions.drawer.content(() => <ConfigPanel />);
+        actions.drawer.open();
+    }
+
+    return (
+        <button
+            type="button"
+            className="p-1 rounded-md hover:bg-gray-200"
+            onClick={handleClick}
+        >
+            Edit
+        </button>
+    );
+}
+
 export const Widget = {
     Provider: WidgetProvider,
     Container,
     Header,
     View,
     Centered,
+
+    Actions: {
+        Edit: EditButton,
+    },
 };

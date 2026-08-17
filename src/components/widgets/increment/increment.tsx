@@ -1,11 +1,14 @@
+import type { WidgetProps } from "../types/widgets";
 import { Widget } from "../widget/widget";
 
-export function Increment() {
+export function Increment(props: WidgetProps) {
     return (
-        <Widget.Provider>
+        <Widget.Provider id={props.id}>
             <Widget.Container>
                 <Widget.Header>
                     <strong>Increment</strong>
+
+                    <Widget.Actions.Edit />
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>

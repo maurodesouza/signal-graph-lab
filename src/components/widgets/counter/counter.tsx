@@ -1,11 +1,14 @@
+import type { WidgetProps } from "../types/widgets";
 import { Widget } from "../widget/widget";
 
-export function Counter() {
+export function Counter(props: WidgetProps) {
     return (
-        <Widget.Provider>
+        <Widget.Provider id={props.id}>
             <Widget.Container>
                 <Widget.Header>
                     <strong>Counter</strong>
+
+                    <Widget.Actions.Edit />
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>

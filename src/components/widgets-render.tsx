@@ -1,6 +1,4 @@
 import { observer } from "mobx-react";
-import React from "react";
-import { FlexibleRender } from "#/components/flexible-render";
 import { widgetsMap } from "#/components/widgets/widgets";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 
@@ -11,11 +9,9 @@ export const WidgetsRender = observer(function WidgetsRender() {
                 const definition = widgetsMap[widget.type];
                 if (!definition) return null;
 
-                return (
-                    <React.Fragment key={widget.id}>
-                        <FlexibleRender render={definition.render} />
-                    </React.Fragment>
-                );
+                const Render = definition.render;
+
+                return <Render key={widget.id} id={widget.id} />;
             })}
         </div>
     );
