@@ -1,4 +1,4 @@
-import { observable } from "mobx";
+import { computed, observable } from "mobx";
 import type { WidgetInstance } from "../components/widgets/types/widgets";
 
 type Binding = {
@@ -20,6 +20,22 @@ class SignalGraphStore {
     @observable accessor signals: Record<string, Signal> = {};
 
     @observable accessor activeWidgetId: string | null = null;
+
+    @computed
+    get $widgetsMap() {
+        return this.widgets.reduce(
+            (acc, widget) => {
+                acc.byId[widget.id] = widget;
+                return acc;
+            },
+            { byId: {} } as { byId: Record<string, WidgetInstance> },
+        );
+    }
+
+    @computed
+    get $activeWidget() {
+        return this.$widgetsMap.byId[this.activeWidgetId || ""];
+    }
 }
 
 export const signalGraphStore = new SignalGraphStore();

@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { command } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
-import type { AddWidgetPayload } from "./signal-graph-actions";
+import type {
+    AddWidgetPayload,
+    ToggleEmitsAndReceivesPayload,
+} from "./signal-graph-actions";
 
 export function SignalGraphHandle() {
     async function handleAddWidget(payload: AddWidgetPayload) {
@@ -9,8 +12,8 @@ export function SignalGraphHandle() {
             id: crypto.randomUUID(),
             type: payload.type,
             config: {},
-            emitters: [],
-            receivers: [],
+            emitters: new Map(),
+            receivers: new Map(),
         });
     }
 
@@ -18,10 +21,38 @@ export function SignalGraphHandle() {
         signalGraphStore.activeWidgetId = payload;
     }
 
+    async function handleToggleEmits(payload: ToggleEmitsAndReceivesPayload) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.id];
+
+        if (!widget) return;
+        const config = widget.emitters.get(payload.signal);
+
+        widget.emitters.set(payload.signal, {
+            ...(config ?? {}),
+            name: payload.signal,
+            enabled: config ? !config.enabled : true,
+        });
+    }
+
+    async function handleToggleReceives(
+        payload: ToggleEmitsAndReceivesPayload,
+    ) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.id];
+        if (!widget) return;
+        const config = widget.receivers.get(payload.signal);
+        widget.receivers.set(payload.signal, {
+            ...(config ?? {}),
+            name: payload.signal,
+            enabled: config ? !config.enabled : true,
+        });
+    }
+
     useEffect(() => {
         const disposes = [
             command.handle("widgets.add", handleAddWidget),
             command.handle("widgets.activate", handleActivateWidget),
+            command.handle("widgets.emits.toggle", handleToggleEmits),
+            command.handle("widgets.receives.toggle", handleToggleReceives),
         ];
 
         return () => {

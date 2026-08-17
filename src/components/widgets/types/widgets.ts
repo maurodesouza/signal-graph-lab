@@ -8,6 +8,16 @@ export type WidgetProps = {
     id: string;
 };
 
+export type WidgetEmitConfig = {
+    name: string;
+    enabled: boolean;
+};
+
+export type WidgetReceiveConfig = {
+    name: string;
+    enabled: boolean;
+};
+
 export type WidgetDefinition = {
     type: string;
     name: string;
@@ -22,6 +32,6 @@ export type WidgetInstance = {
     type: string;
     config: Record<string, unknown>;
 
-    emitters: string[];
-    receivers: string[];
+    emitters: Map<string, WidgetEmitConfig>;
+    receivers: Map<string, WidgetReceiveConfig>;
 };
