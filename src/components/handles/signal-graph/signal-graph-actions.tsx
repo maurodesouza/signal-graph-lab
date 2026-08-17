@@ -7,6 +7,7 @@ declare module "#/lib/command/global" {
     interface Actions {
         widgets: {
             add: Action<AddWidgetPayload>;
+            activate: Action<string>;
         };
     }
 }

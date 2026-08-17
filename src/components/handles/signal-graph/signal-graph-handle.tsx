@@ -14,8 +14,15 @@ export function SignalGraphHandle() {
         });
     }
 
+    async function handleActivateWidget(payload: string) {
+        signalGraphStore.activeWidgetId = payload;
+    }
+
     useEffect(() => {
-        const disposes = [command.handle("widgets.add", handleAddWidget)];
+        const disposes = [
+            command.handle("widgets.add", handleAddWidget),
+            command.handle("widgets.activate", handleActivateWidget),
+        ];
 
         return () => {
             disposes.map((d) => d());

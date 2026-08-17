@@ -18,6 +18,8 @@ class SignalGraphStore {
     @observable accessor bindings: Binding[] = [];
     @observable accessor channels: string[] = [];
     @observable accessor signals: Record<string, Signal> = {};
+
+    @observable accessor activeWidgetId: string | null = null;
 }
 
 export const signalGraphStore = new SignalGraphStore();
