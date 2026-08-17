@@ -1,5 +1,6 @@
 import { Hash } from "lucide-react";
 import { defineWidget } from "../define-widget";
+import type { RoundMode } from "../round/round-definition";
 import { Counter } from "./counter";
 
 export type CounterState = {
@@ -14,6 +15,19 @@ export type CounterDecrementConfig = {
     multiplier: number;
 };
 
+declare module "#/components/widgets/types/signals" {
+    interface Signals {
+        "counter:mark": { value: number; source: string };
+        "counter:sync": number;
+    }
+}
+
+const ROUNDERS: Record<RoundMode, (n: number) => number> = {
+    round: Math.round,
+    ceil: Math.ceil,
+    floor: Math.floor,
+};
+
 export const counterDefinition = defineWidget({
     name: "Counter",
     type: "counter",
@@ -21,7 +35,14 @@ export const counterDefinition = defineWidget({
 
     render: Counter,
 
-    emits: [],
+    emits: [
+        {
+            name: "counter:mark",
+        },
+        {
+            name: "counter:sync",
+        },
+    ],
     receives: [
         {
             name: "increment",
@@ -59,6 +80,18 @@ export const counterDefinition = defineWidget({
                 multiplier: 1,
             } as CounterDecrementConfig,
         },
+        {
+            name: "multiply",
+        },
+        {
+            name: "divide",
+        },
+        {
+            name: "round",
+        },
+        {
+            name: "counter:sync",
+        },
     ],
 
     state: {
@@ -71,6 +104,19 @@ export const counterDefinition = defineWidget({
         },
         decrement: (payload, state, config) => {
             state.count -= payload * config.multiplier;
+        },
+        multiply: (payload, state) => {
+            state.count *= payload;
+        },
+        divide: (payload, state) => {
+            if (payload === 0) return;
+            state.count /= payload;
+        },
+        round: (payload, state) => {
+            state.count = ROUNDERS[payload](state.count);
+        },
+        "counter:sync": (payload, state) => {
+            state.count = payload;
         },
     },
 });
