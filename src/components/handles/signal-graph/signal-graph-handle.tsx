@@ -6,6 +6,8 @@ import { signalGraphStore } from "#/stores/signal-graph-store";
 import type {
     AddWidgetPayload,
     SendSignalPayload,
+    SetEmitConfigPayload,
+    SetReceiveConfigPayload,
     SetWidgetLabelPayload,
     ToggleEmitsPayload,
     ToggleReceiveChannelPayload,
@@ -15,14 +17,30 @@ export function SignalGraphHandle() {
     async function handleAddWidget(payload: AddWidgetPayload) {
         const definition = getWidgetDefinition(payload.type);
 
+        const emitters = new Map();
+        for (const emit of definition.emits) {
+            emitters.set(emit.name, {
+                name: emit.name,
+                enabled: false,
+                config: structuredClone(emit.defaults ?? {}),
+            });
+        }
+
+        const receivers = new Map();
+        for (const receive of definition.receives) {
+            receivers.set(receive.name, {
+                name: receive.name,
+                config: structuredClone(receive.defaults ?? {}),
+            });
+        }
+
         signalGraphStore.widgets.push({
             id: crypto.randomUUID(),
             type: payload.type,
             label: payload.label,
-            config: structuredClone(definition.config ?? {}),
             state: observable.object(structuredClone(definition.state ?? {})),
-            emitters: new Map(),
-            receivers: new Map(),
+            emitters: observable.map(emitters),
+            receivers: observable.map(receivers),
         });
     }
 
@@ -38,7 +56,7 @@ export function SignalGraphHandle() {
         const enabled = config ? !config.enabled : true;
 
         widget.emitters.set(payload.signal, {
-            ...(config ?? {}),
+            ...(config ?? { name: payload.signal, config: {} }),
             name: payload.signal,
             enabled,
         });
@@ -78,6 +96,32 @@ export function SignalGraphHandle() {
         widget.label = payload.label;
     }
 
+    async function handleSetEmitConfig(payload: SetEmitConfigPayload) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.widgetId];
+        if (!widget) return;
+
+        const existing = widget.emitters.get(payload.signal);
+        if (!existing) return;
+
+        widget.emitters.set(payload.signal, {
+            ...existing,
+            config: payload.config,
+        });
+    }
+
+    async function handleSetReceiveConfig(payload: SetReceiveConfigPayload) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.widgetId];
+        if (!widget) return;
+
+        const existing = widget.receivers.get(payload.signal);
+        if (!existing) return;
+
+        widget.receivers.set(payload.signal, {
+            ...existing,
+            config: payload.config,
+        });
+    }
+
     async function handleSendSignal(payload: SendSignalPayload) {
         const widget = signalGraphStore.$widgetsMap.byId[payload.widgetId];
         if (!widget) return;
@@ -98,7 +142,12 @@ export function SignalGraphHandle() {
             const handler = definition.on?.[payload.signal];
             if (!handler) continue;
 
-            handler(payload.payload, targetWidget.state, targetWidget.config);
+            const receiveConfig = targetWidget.receivers.get(payload.signal);
+            handler(
+                payload.payload,
+                targetWidget.state,
+                receiveConfig?.config ?? {},
+            );
         }
     }
 
@@ -112,6 +161,8 @@ export function SignalGraphHandle() {
                 handleToggleReceiveChannel,
             ),
             command.handle("widgets.config.label", handleSetWidgetLabel),
+            command.handle("widgets.emits.config", handleSetEmitConfig),
+            command.handle("widgets.receives.config", handleSetReceiveConfig),
             command.handle("widgets.send.signal", handleSendSignal),
         ];
 

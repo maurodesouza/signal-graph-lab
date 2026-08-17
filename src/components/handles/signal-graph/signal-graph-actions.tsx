@@ -2,7 +2,10 @@ import type {
     SignalName,
     SignalPayloadArg,
 } from "#/components/widgets/types/signals";
-import type { WidgetInstance } from "#/components/widgets/types/widgets";
+import type {
+    SignalConfig,
+    WidgetInstance,
+} from "#/components/widgets/types/widgets";
 import type { Action } from "#/lib/command";
 
 export type AddWidgetPayload = Pick<WidgetInstance, "type" | "label">;
@@ -20,6 +23,18 @@ export type ToggleReceiveChannelPayload = {
 export type SetWidgetLabelPayload = {
     id: string;
     label: string;
+};
+
+export type SetEmitConfigPayload = {
+    widgetId: string;
+    signal: SignalName;
+    config: SignalConfig;
+};
+
+export type SetReceiveConfigPayload = {
+    widgetId: string;
+    signal: SignalName;
+    config: SignalConfig;
 };
 
 /**
@@ -41,11 +56,13 @@ declare module "#/lib/command/global" {
 
             emits: {
                 toggle: Action<ToggleEmitsPayload>;
+                config: Action<SetEmitConfigPayload>;
             };
             receives: {
                 channel: {
                     toggle: Action<ToggleReceiveChannelPayload>;
                 };
+                config: Action<SetReceiveConfigPayload>;
             };
 
             config: {
