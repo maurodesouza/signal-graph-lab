@@ -1,4 +1,5 @@
 import { observable } from "mobx";
+import type { WidgetInstance } from "../components/widgets/types/widgets";
 
 type Binding = {
     channel: string;
@@ -7,13 +8,13 @@ type Binding = {
 };
 
 type Signal = {
-    value: any;
+    value: unknown;
     source: string;
     channel: string;
 };
 
 class SignalGraphStore {
-    @observable accessor widgets: any[] = [];
+    @observable accessor widgets: WidgetInstance[] = [];
     @observable accessor bindings: Binding[] = [];
     @observable accessor channels: string[] = [];
     @observable accessor signals: Record<string, Signal> = {};
