@@ -1,9 +1,13 @@
+import { ChevronDown } from "lucide-react";
 import { observer } from "mobx-react";
 import { Drawer } from "#/components/drawer";
+import { Collapsible } from "#/components/ui/collapsible";
 import type { SignalName } from "#/components/widgets/types/signals";
+import type { SignalConfig } from "#/components/widgets/types/widgets";
 import { getWidgetDefinition } from "#/components/widgets/widgets";
 import { actions } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
+import { SignalConfigForm } from "./signal-config-form";
 
 export const ConfigPanel = observer(function ConfigPanel() {
     const widget = signalGraphStore.$activeWidget;
@@ -21,6 +25,22 @@ export const ConfigPanel = observer(function ConfigPanel() {
         actions.widgets.receives.channel.toggle({
             widgetId: widget.id,
             channelId,
+        });
+    }
+
+    function onEmitConfigChange(signal: SignalName, config: SignalConfig) {
+        actions.widgets.emits.config({
+            widgetId: widget.id,
+            signal,
+            config,
+        });
+    }
+
+    function onReceiveConfigChange(signal: SignalName, config: SignalConfig) {
+        actions.widgets.receives.config({
+            widgetId: widget.id,
+            signal,
+            config,
         });
     }
 
@@ -57,24 +77,53 @@ export const ConfigPanel = observer(function ConfigPanel() {
                         Emits
                     </strong>
 
-                    <ul className="flex flex-col gap-1">
+                    <ul className="flex flex-col gap-2">
                         {definition?.emits.map((emit) => {
                             const config = widget.emitters.get(emit.name);
+                            const enabled = !!config?.enabled;
 
                             return (
                                 <li
                                     key={emit.name}
-                                    className="flex items-center gap-2 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-50"
+                                    className="flex flex-col gap-1"
                                 >
-                                    <input
-                                        type="checkbox"
-                                        checked={!!config?.enabled}
-                                        onChange={() =>
-                                            onToggleEmits(emit.name)
-                                        }
-                                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                    />
-                                    {emit.name}
+                                    <div className="flex items-center gap-2 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-50">
+                                        <input
+                                            type="checkbox"
+                                            checked={enabled}
+                                            onChange={() =>
+                                                onToggleEmits(emit.name)
+                                            }
+                                            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                        />
+                                        {emit.name}
+                                    </div>
+
+                                    {enabled && emit.schema && (
+                                        <Collapsible.Root className="ml-6">
+                                            <Collapsible.Trigger className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
+                                                <ChevronDown
+                                                    size={12}
+                                                    className="data-[state=open]:rotate-180 transition-transform"
+                                                />
+                                                Settings
+                                            </Collapsible.Trigger>
+                                            <Collapsible.Content className="mt-2">
+                                                <SignalConfigForm
+                                                    definition={emit}
+                                                    config={
+                                                        config?.config ?? {}
+                                                    }
+                                                    onChange={(cfg) =>
+                                                        onEmitConfigChange(
+                                                            emit.name,
+                                                            cfg,
+                                                        )
+                                                    }
+                                                />
+                                            </Collapsible.Content>
+                                        </Collapsible.Root>
+                                    )}
                                 </li>
                             );
                         })}
@@ -89,19 +138,22 @@ export const ConfigPanel = observer(function ConfigPanel() {
                     </strong>
 
                     <ul className="flex flex-col gap-3">
-                        {definition?.receives.map((emit) => {
+                        {definition?.receives.map((receive) => {
                             const availableChannels =
                                 signalGraphStore.$availableChannelMap.perSignal[
-                                    emit.name
+                                    receive.name
                                 ] ?? [];
+                            const receiveConfig = widget.receivers.get(
+                                receive.name,
+                            );
 
                             return (
                                 <li
-                                    key={emit.name}
+                                    key={receive.name}
                                     className="flex flex-col gap-1"
                                 >
                                     <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                                        {emit.name}
+                                        {receive.name}
                                     </span>
 
                                     <ul className="ml-2 flex flex-col gap-1 border-l border-gray-200 pl-3">
@@ -149,6 +201,33 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                             );
                                         })}
                                     </ul>
+
+                                    {receive.schema && (
+                                        <Collapsible.Root className="ml-6">
+                                            <Collapsible.Trigger className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
+                                                <ChevronDown
+                                                    size={12}
+                                                    className="data-[state=open]:rotate-180 transition-transform"
+                                                />
+                                                Settings
+                                            </Collapsible.Trigger>
+                                            <Collapsible.Content className="mt-2">
+                                                <SignalConfigForm
+                                                    definition={receive}
+                                                    config={
+                                                        receiveConfig?.config ??
+                                                        {}
+                                                    }
+                                                    onChange={(cfg) =>
+                                                        onReceiveConfigChange(
+                                                            receive.name,
+                                                            cfg,
+                                                        )
+                                                    }
+                                                />
+                                            </Collapsible.Content>
+                                        </Collapsible.Root>
+                                    )}
                                 </li>
                             );
                         })}
