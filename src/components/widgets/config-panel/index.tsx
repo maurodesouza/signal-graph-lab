@@ -8,6 +8,10 @@ export const ConfigPanel = observer(function ConfigPanel() {
     const widget = signalGraphStore.$activeWidget;
     const definition = widget ? widgetsMap[widget.type] : null;
 
+    function onNameChange(name: string) {
+        actions.widgets.config.label({ id: widget.id, label: name });
+    }
+
     function onToggleEmits(signal: string) {
         actions.widgets.emits.toggle({ id: widget.id, signal });
     }
@@ -28,6 +32,23 @@ export const ConfigPanel = observer(function ConfigPanel() {
             </Drawer.Header>
 
             <Drawer.Content>
+                <div>
+                    <label
+                        htmlFor="widget-name"
+                        className="block text-sm font-medium"
+                    >
+                        Name
+                    </label>
+
+                    <input
+                        id="widget-name"
+                        type="text"
+                        value={widget.label}
+                        onChange={(e) => onNameChange(e.target.value)}
+                        className="mt-1 w-full rounded border border-gray-300 p-2"
+                    />
+                </div>
+
                 <div>
                     <strong>Emits</strong>
 

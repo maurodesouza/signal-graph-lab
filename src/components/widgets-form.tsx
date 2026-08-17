@@ -1,25 +1,30 @@
-import { useState } from "react";
 import { widgetsMap } from "#/components/widgets/widgets";
 import { actions } from "#/lib/command";
 
 export function WidgetsForm() {
-    const [selectedType, setSelectedType] = useState("");
     const widgetTypes = Object.entries(widgetsMap);
 
-    function onSubmit(event: React.FormEvent) {
+    function onSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (!selectedType) return;
-        actions.widgets.add({ type: selectedType });
-        setSelectedType("");
+
+        const formData = new FormData(event.currentTarget);
+        const type = formData.get("type") as string;
+        const label = formData.get("label") as string;
+
+        if (!type) return;
+
+        const fallback = widgetsMap[type].name;
+        actions.widgets.add({
+            type,
+            label: label || fallback,
+        });
+
+        event.currentTarget.reset();
     }
 
     return (
         <form onSubmit={onSubmit} className="mt-6 flex items-center gap-4">
-            <select
-                value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
-                className="rounded border border-gray-300 p-2"
-            >
+            <select name="type" className="rounded border border-gray-300 p-2">
                 <option value="">Select a widget</option>
                 {widgetTypes.map(([type, widget]) => (
                     <option key={type} value={type}>
@@ -27,9 +32,16 @@ export function WidgetsForm() {
                     </option>
                 ))}
             </select>
+
+            <input
+                type="text"
+                name="label"
+                placeholder="Widget name"
+                className="rounded border border-gray-300 p-2"
+            />
+
             <button
                 type="submit"
-                disabled={!selectedType}
                 className="rounded bg-blue-600 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
                 Add

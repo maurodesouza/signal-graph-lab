@@ -29,6 +29,7 @@ export type WidgetDefinition = {
 export type WidgetInstance = {
     id: string;
     type: string;
+    label: string;
     config: Record<string, unknown>;
 
     emitters: Map<string, WidgetEmitConfig>;

@@ -4,6 +4,7 @@ import { command } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 import type {
     AddWidgetPayload,
+    SetWidgetLabelPayload,
     ToggleEmitsPayload,
     ToggleReceiveChannelPayload,
 } from "./signal-graph-actions";
@@ -13,6 +14,7 @@ export function SignalGraphHandle() {
         signalGraphStore.widgets.push({
             id: crypto.randomUUID(),
             type: payload.type,
+            label: payload.label,
             config: {},
             emitters: new Map(),
             receivers: new Map(),
@@ -64,6 +66,13 @@ export function SignalGraphHandle() {
             });
     }
 
+    async function handleSetWidgetLabel(payload: SetWidgetLabelPayload) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.id];
+        if (!widget) return;
+
+        widget.label = payload.label;
+    }
+
     useEffect(() => {
         const disposes = [
             command.handle("widgets.add", handleAddWidget),
@@ -73,6 +82,7 @@ export function SignalGraphHandle() {
                 "widgets.receives.channel.toggle",
                 handleToggleReceiveChannel,
             ),
+            command.handle("widgets.config.label", handleSetWidgetLabel),
         ];
 
         return () => {

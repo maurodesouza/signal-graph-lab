@@ -1,7 +1,7 @@
 import type { WidgetInstance } from "#/components/widgets/types/widgets";
 import type { Action } from "#/lib/command";
 
-export type AddWidgetPayload = Pick<WidgetInstance, "type">;
+export type AddWidgetPayload = Pick<WidgetInstance, "type" | "label">;
 
 export type ToggleEmitsPayload = {
     id: string;
@@ -11,6 +11,11 @@ export type ToggleEmitsPayload = {
 export type ToggleReceiveChannelPayload = {
     widgetId: string;
     channelId: string;
+};
+
+export type SetWidgetLabelPayload = {
+    id: string;
+    label: string;
 };
 
 declare module "#/lib/command/global" {
@@ -26,6 +31,10 @@ declare module "#/lib/command/global" {
                 channel: {
                     toggle: Action<ToggleReceiveChannelPayload>;
                 };
+            };
+
+            config: {
+                label: Action<SetWidgetLabelPayload>;
             };
         };
     }
