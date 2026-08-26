@@ -17,12 +17,22 @@ export function SignalGraphHandle() {
     async function handleAddWidget(payload: AddWidgetPayload) {
         const definition = getWidgetDefinition(payload.type);
 
+        const widgetId = crypto.randomUUID();
+
         const emitters = new Map();
         for (const emit of definition.emits) {
             emitters.set(emit.name, {
                 name: emit.name,
-                enabled: false,
+                enabled: true,
                 config: structuredClone(emit.defaults ?? {}),
+            });
+
+            const channelId = `${widgetId}:${emit.name}`;
+            signalGraphStore.channels.set(channelId, {
+                id: channelId,
+                widgetId,
+                signal: emit.name,
+                targets: observable.map<string, { widgetId: string }>(),
             });
         }
 
@@ -35,7 +45,7 @@ export function SignalGraphHandle() {
         }
 
         signalGraphStore.widgets.push({
-            id: crypto.randomUUID(),
+            id: widgetId,
             type: payload.type,
             label: payload.label,
             state: observable.object(structuredClone(definition.state ?? {})),
@@ -62,14 +72,14 @@ export function SignalGraphHandle() {
         });
 
         const channelId = `${widget.id}:${payload.signal}`;
-        if (signalGraphStore.channels.has(channelId)) return;
-
-        signalGraphStore.channels.set(channelId, {
-            id: channelId,
-            widgetId: widget.id,
-            signal: payload.signal,
-            targets: observable.map<string, { widgetId: string }>(),
-        });
+        if (!signalGraphStore.channels.has(channelId)) {
+            signalGraphStore.channels.set(channelId, {
+                id: channelId,
+                widgetId: widget.id,
+                signal: payload.signal,
+                targets: observable.map<string, { widgetId: string }>(),
+            });
+        }
     }
 
     async function handleToggleReceiveChannel(
