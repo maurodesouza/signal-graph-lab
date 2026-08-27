@@ -44,6 +44,17 @@ export const ConfigPanel = observer(function ConfigPanel() {
         });
     }
 
+    function onReceiveConnectionConfigChange(
+        channelId: string,
+        config: SignalConfig,
+    ) {
+        actions.widgets.receives.connection.config({
+            channelId,
+            widgetId: widget.id,
+            config,
+        });
+    }
+
     return (
         <Drawer.Container>
             <Drawer.Header>
@@ -156,52 +167,6 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                         {receive.name}
                                     </span>
 
-                                    <ul className="ml-2 flex flex-col gap-1 border-l border-gray-200 pl-3">
-                                        {availableChannels.map((channel) => {
-                                            const owner =
-                                                signalGraphStore.$widgetsMap
-                                                    .byId[channel.widgetId];
-                                            const ownerDefinition = owner
-                                                ? getWidgetDefinition(
-                                                      owner.type,
-                                                  )
-                                                : null;
-                                            const OwnerIcon =
-                                                ownerDefinition?.icon;
-                                            const ownerLabel =
-                                                owner?.label ||
-                                                ownerDefinition?.name ||
-                                                channel.widgetId;
-
-                                            return (
-                                                <li
-                                                    key={channel.id}
-                                                    className="flex items-center gap-2 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-50"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={channel.targets.has(
-                                                            widget.id,
-                                                        )}
-                                                        onChange={() =>
-                                                            onToggleReceiveChannel(
-                                                                channel.id,
-                                                            )
-                                                        }
-                                                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                                                    />
-                                                    {OwnerIcon && (
-                                                        <OwnerIcon
-                                                            size={14}
-                                                            className="text-gray-400"
-                                                        />
-                                                    )}
-                                                    {ownerLabel}
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-
                                     {receive.schema && (
                                         <Collapsible.Root className="ml-6">
                                             <Collapsible.Trigger className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
@@ -209,7 +174,7 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                                     size={12}
                                                     className="data-[state=open]:rotate-180 transition-transform"
                                                 />
-                                                Settings
+                                                General settings
                                             </Collapsible.Trigger>
                                             <Collapsible.Content className="mt-2">
                                                 <SignalConfigForm
@@ -228,6 +193,99 @@ export const ConfigPanel = observer(function ConfigPanel() {
                                             </Collapsible.Content>
                                         </Collapsible.Root>
                                     )}
+
+                                    <ul className="ml-2 flex flex-col gap-1 border-l border-gray-200 pl-3">
+                                        {availableChannels.map((channel) => {
+                                            const owner =
+                                                signalGraphStore.$widgetsMap
+                                                    .byId[channel.widgetId];
+                                            const ownerDefinition = owner
+                                                ? getWidgetDefinition(
+                                                      owner.type,
+                                                  )
+                                                : null;
+                                            const OwnerIcon =
+                                                ownerDefinition?.icon;
+                                            const ownerLabel =
+                                                owner?.label ||
+                                                ownerDefinition?.name ||
+                                                channel.widgetId;
+                                            const connected =
+                                                channel.targets.has(widget.id);
+                                            const connectionConfig =
+                                                channel.targets.get(widget.id)
+                                                    ?.config ?? {};
+
+                                            return (
+                                                <li
+                                                    key={channel.id}
+                                                    className="flex flex-col gap-1"
+                                                >
+                                                    <div className="flex items-center gap-2 rounded px-2 py-1 text-sm text-gray-600 hover:bg-gray-50">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={connected}
+                                                            onChange={() =>
+                                                                onToggleReceiveChannel(
+                                                                    channel.id,
+                                                                )
+                                                            }
+                                                            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                                        />
+                                                        {OwnerIcon && (
+                                                            <OwnerIcon
+                                                                size={14}
+                                                                className="text-gray-400"
+                                                            />
+                                                        )}
+                                                        {ownerLabel}
+                                                    </div>
+
+                                                    {connected &&
+                                                        receive.connection
+                                                            ?.schema && (
+                                                            <Collapsible.Root className="ml-6">
+                                                                <Collapsible.Trigger className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700">
+                                                                    <ChevronDown
+                                                                        size={
+                                                                            12
+                                                                        }
+                                                                        className="data-[state=open]:rotate-180 transition-transform"
+                                                                    />
+                                                                    Connection
+                                                                    settings
+                                                                </Collapsible.Trigger>
+                                                                <Collapsible.Content className="mt-2">
+                                                                    <SignalConfigForm
+                                                                        definition={{
+                                                                            name: receive.name,
+                                                                            schema: receive
+                                                                                .connection
+                                                                                ?.schema,
+                                                                            uiSchema:
+                                                                                receive
+                                                                                    .connection
+                                                                                    ?.uiSchema,
+                                                                        }}
+                                                                        config={
+                                                                            connectionConfig
+                                                                        }
+                                                                        onChange={(
+                                                                            cfg,
+                                                                        ) =>
+                                                                            onReceiveConnectionConfigChange(
+                                                                                channel.id,
+                                                                                cfg,
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                </Collapsible.Content>
+                                                            </Collapsible.Root>
+                                                        )}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
                                 </li>
                             );
                         })}

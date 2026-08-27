@@ -46,39 +46,43 @@ export const counterDefinition = defineWidget({
     receives: [
         {
             name: "increment",
-            schema: {
-                type: "object",
-                properties: {
-                    multiplier: {
-                        type: "number",
-                        title: "Multiplier",
-                        description:
-                            "Multiply the incoming increment value by this factor.",
-                        default: 1,
+            connection: {
+                schema: {
+                    type: "object",
+                    properties: {
+                        multiplier: {
+                            type: "number",
+                            title: "Multiplier",
+                            description:
+                                "Multiply the incoming increment value by this factor.",
+                            default: 1,
+                        },
                     },
                 },
+                defaults: {
+                    multiplier: 1,
+                } as CounterIncrementConfig,
             },
-            defaults: {
-                multiplier: 1,
-            } as CounterIncrementConfig,
         },
         {
             name: "decrement",
-            schema: {
-                type: "object",
-                properties: {
-                    multiplier: {
-                        type: "number",
-                        title: "Multiplier",
-                        description:
-                            "Multiply the incoming decrement value by this factor.",
-                        default: 1,
+            connection: {
+                schema: {
+                    type: "object",
+                    properties: {
+                        multiplier: {
+                            type: "number",
+                            title: "Multiplier",
+                            description:
+                                "Multiply the incoming decrement value by this factor.",
+                            default: 1,
+                        },
                     },
                 },
+                defaults: {
+                    multiplier: 1,
+                } as CounterDecrementConfig,
             },
-            defaults: {
-                multiplier: 1,
-            } as CounterDecrementConfig,
         },
         {
             name: "multiply",
@@ -99,11 +103,11 @@ export const counterDefinition = defineWidget({
     } satisfies CounterState,
 
     on: {
-        increment: (payload, state, config) => {
-            state.count += payload * config.multiplier;
+        increment: (payload, state, _config, connectionConfig) => {
+            state.count += payload * connectionConfig.multiplier;
         },
-        decrement: (payload, state, config) => {
-            state.count -= payload * config.multiplier;
+        decrement: (payload, state, _config, connectionConfig) => {
+            state.count -= payload * connectionConfig.multiplier;
         },
         multiply: (payload, state) => {
             state.count *= payload;

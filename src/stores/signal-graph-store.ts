@@ -1,9 +1,14 @@
 import { computed, observable } from "mobx";
 import type { SignalName } from "../components/widgets/types/signals";
-import type { WidgetInstance } from "../components/widgets/types/widgets";
+import type {
+    SignalConfig,
+    WidgetInstance,
+} from "../components/widgets/types/widgets";
 
 type ChannelTarget = {
     widgetId: string;
+    /** Per-connection receive config (e.g. counter multiplier, chart maxPoints). */
+    config: SignalConfig;
 };
 
 type Channel = {

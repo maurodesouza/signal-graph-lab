@@ -1,5 +1,6 @@
 import { observable } from "mobx";
 import { useEffect } from "react";
+import type { SignalConfig } from "#/components/widgets/types/widgets";
 import { getWidgetDefinition } from "#/components/widgets/widgets";
 import { command } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
@@ -8,6 +9,7 @@ import type {
     SendSignalPayload,
     SetEmitConfigPayload,
     SetReceiveConfigPayload,
+    SetReceiveConnectionConfigPayload,
     SetWidgetLabelPayload,
     ToggleEmitsPayload,
     ToggleReceiveChannelPayload,
@@ -32,7 +34,10 @@ export function SignalGraphHandle() {
                 id: channelId,
                 widgetId,
                 signal: emit.name,
-                targets: observable.map<string, { widgetId: string }>(),
+                targets: observable.map<
+                    string,
+                    { widgetId: string; config: SignalConfig }
+                >(),
             });
         }
 
@@ -77,7 +82,10 @@ export function SignalGraphHandle() {
                 id: channelId,
                 widgetId: widget.id,
                 signal: payload.signal,
-                targets: observable.map<string, { widgetId: string }>(),
+                targets: observable.map<
+                    string,
+                    { widgetId: string; config: SignalConfig }
+                >(),
             });
         }
     }
@@ -91,12 +99,20 @@ export function SignalGraphHandle() {
         const channel = signalGraphStore.channels.get(payload.channelId);
         if (!channel) return;
 
-        if (channel.targets.has(payload.widgetId))
+        if (channel.targets.has(payload.widgetId)) {
             channel.targets.delete(payload.widgetId);
-        else
-            channel.targets.set(payload.widgetId, {
-                widgetId: payload.widgetId,
-            });
+            return;
+        }
+
+        const definition = getWidgetDefinition(widget.type);
+        const receive = definition.receives.find(
+            (r) => r.name === channel.signal,
+        );
+
+        channel.targets.set(payload.widgetId, {
+            widgetId: payload.widgetId,
+            config: structuredClone(receive?.connection?.defaults ?? {}),
+        });
     }
 
     async function handleSetWidgetLabel(payload: SetWidgetLabelPayload) {
@@ -132,6 +148,21 @@ export function SignalGraphHandle() {
         });
     }
 
+    async function handleSetReceiveConnectionConfig(
+        payload: SetReceiveConnectionConfigPayload,
+    ) {
+        const channel = signalGraphStore.channels.get(payload.channelId);
+        if (!channel) return;
+
+        const target = channel.targets.get(payload.widgetId);
+        if (!target) return;
+
+        channel.targets.set(payload.widgetId, {
+            ...target,
+            config: payload.config,
+        });
+    }
+
     async function handleSendSignal(payload: SendSignalPayload) {
         const widget = signalGraphStore.$widgetsMap.byId[payload.widgetId];
         if (!widget) return;
@@ -157,6 +188,7 @@ export function SignalGraphHandle() {
                 payload.payload,
                 targetWidget.state,
                 receiveConfig?.config ?? {},
+                target.config ?? {},
             );
         }
     }
@@ -173,6 +205,10 @@ export function SignalGraphHandle() {
             command.handle("widgets.config.label", handleSetWidgetLabel),
             command.handle("widgets.emits.config", handleSetEmitConfig),
             command.handle("widgets.receives.config", handleSetReceiveConfig),
+            command.handle(
+                "widgets.receives.connection.config",
+                handleSetReceiveConnectionConfig,
+            ),
             command.handle("widgets.send.signal", handleSendSignal),
         ];
 

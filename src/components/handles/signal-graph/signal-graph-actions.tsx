@@ -37,6 +37,12 @@ export type SetReceiveConfigPayload = {
     config: SignalConfig;
 };
 
+export type SetReceiveConnectionConfigPayload = {
+    channelId: string;
+    widgetId: string;
+    config: SignalConfig;
+};
+
 /**
  * Discriminated by `signal`, so `payload` is typed by the signal being sent —
  * and can be omitted entirely for signals declared as `undefined`.
@@ -63,6 +69,9 @@ declare module "#/lib/command/global" {
                     toggle: Action<ToggleReceiveChannelPayload>;
                 };
                 config: Action<SetReceiveConfigPayload>;
+                connection: {
+                    config: Action<SetReceiveConnectionConfigPayload>;
+                };
             };
 
             config: {

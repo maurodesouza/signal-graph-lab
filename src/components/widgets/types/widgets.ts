@@ -14,14 +14,24 @@ export type SignalConfig = Record<string, unknown>;
 /** State/config shape of a widget that declares none. */
 export type EmptyRecord = Record<string, never>;
 
+export type SignalConnectionDefinition<
+    TConnectionConfig extends SignalConfig = SignalConfig,
+> = {
+    schema?: RJSFSchema;
+    uiSchema?: UiSchema;
+    defaults?: TConnectionConfig;
+};
+
 export type SignalDefinition<
     TSignal extends SignalName = SignalName,
     TConfig extends SignalConfig = SignalConfig,
+    TConnectionConfig extends SignalConfig = SignalConfig,
 > = {
     name: TSignal;
     schema?: RJSFSchema;
     uiSchema?: UiSchema;
     defaults?: TConfig;
+    connection?: SignalConnectionDefinition<TConnectionConfig>;
 };
 
 // ---------------------------------------------------------------------------
@@ -35,9 +45,26 @@ export type SignalConfigOf<D extends SignalDefinition> = D extends {
     ? C
     : EmptyRecord;
 
+/**
+ * Extracts the per-connection config type from a single `SignalDefinition`'s
+ * `connection.defaults`.
+ */
+export type SignalConnectionConfigOf<D extends SignalDefinition> = D extends {
+    connection: {
+        defaults: infer C extends SignalConfig;
+    };
+}
+    ? C
+    : EmptyRecord;
+
 /** Maps each signal name in a definition array to its config type. */
 export type SignalConfigMap<T extends readonly SignalDefinition[]> = {
     [D in T[number] as D["name"] & SignalName]: SignalConfigOf<D>;
+};
+
+/** Maps each signal name in a definition array to its per-connection config type. */
+export type SignalConnectionConfigMap<T extends readonly SignalDefinition[]> = {
+    [D in T[number] as D["name"] & SignalName]: SignalConnectionConfigOf<D>;
 };
 
 // ---------------------------------------------------------------------------
@@ -130,15 +157,18 @@ export type SignalHandler<
     TSignal extends SignalName,
     TState extends WidgetState,
     TReceiveConfig extends SignalConfig,
+    TConnectionConfig extends SignalConfig,
 > = (
     payload: SignalPayload<TSignal>,
     state: TState,
     config: TReceiveConfig,
+    connectionConfig: TConnectionConfig,
 ) => void;
 
 /**
  * One handler per received signal — no more, no less. Each handler's `config`
- * is typed by that signal's `defaults`.
+ * (3rd arg) is typed by that signal's general `defaults`, and `connectionConfig`
+ * (4th arg) is typed by that signal's `connection.defaults`.
  */
 export type SignalHandlers<
     TReceives extends readonly SignalDefinition[],
@@ -147,7 +177,8 @@ export type SignalHandlers<
     [D in TReceives[number] as D["name"] & SignalName]: SignalHandler<
         D["name"] & SignalName,
         TState,
-        SignalConfigOf<D>
+        SignalConfigOf<D>,
+        SignalConnectionConfigOf<D>
     >;
 };
 
@@ -201,8 +232,13 @@ export type AnyWidgetDefinition = {
     on?: Partial<
         Record<
             SignalName,
-            // biome-ignore lint/suspicious/noExplicitAny: erased handler, narrowed by the owning definition
-            (payload: any, state: any, config: any) => void
+            (
+                // biome-ignore lint/suspicious/noExplicitAny: erased handler, narrowed by the owning definition
+                payload: any,
+                state: any,
+                config: any,
+                connectionConfig: any,
+            ) => void
         >
     >;
 };
@@ -219,6 +255,10 @@ export type EmitConfigsOf<TDefinition extends AnyWidgetDefinition> =
 
 export type ReceiveConfigsOf<TDefinition extends AnyWidgetDefinition> =
     SignalConfigMap<TDefinition["receives"]>;
+
+export type ReceiveConnectionConfigsOf<
+    TDefinition extends AnyWidgetDefinition,
+> = SignalConnectionConfigMap<TDefinition["receives"]>;
 
 // ---------------------------------------------------------------------------
 // Widget instance
