@@ -145,3 +145,12 @@ body {
     @apply font-sans;
   }
 }
+
+/* react-grid-layout: external drop placeholder */
+.react-grid-item.dropping {
+  visibility: visible;
+  background: rgba(34, 197, 94, 0.25);
+  border: 2px dashed rgb(34, 197, 94);
+  border-radius: 6px;
+  opacity: 1;
+}

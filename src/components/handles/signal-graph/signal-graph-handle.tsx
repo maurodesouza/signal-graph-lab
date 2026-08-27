@@ -6,6 +6,7 @@ import { command } from "#/lib/command";
 import { signalGraphStore } from "#/stores/signal-graph-store";
 import type {
     AddWidgetPayload,
+    RemoveWidgetPayload,
     SendSignalPayload,
     SetEmitConfigPayload,
     SetReceiveConfigPayload,
@@ -13,6 +14,8 @@ import type {
     SetWidgetLabelPayload,
     ToggleEmitsPayload,
     ToggleReceiveChannelPayload,
+    UpdateLayoutPayload,
+    WidgetLayoutItem,
 } from "./signal-graph-actions";
 
 export function SignalGraphHandle() {
@@ -57,6 +60,53 @@ export function SignalGraphHandle() {
             emitters: observable.map(emitters),
             receivers: observable.map(receivers),
         });
+
+        const layout = payload.layout ?? { x: 0, y: 0, w: 4, h: 6 };
+        signalGraphStore.layouts.push({
+            i: widgetId,
+            x: layout.x,
+            y: layout.y,
+            w: layout.w,
+            h: layout.h,
+            minW: 2,
+            minH: 3,
+        });
+    }
+
+    async function handleRemoveWidget(payload: RemoveWidgetPayload) {
+        const widget = signalGraphStore.$widgetsMap.byId[payload.id];
+        if (!widget) return;
+
+        // Remove the widget instance.
+        const widgetIndex = signalGraphStore.widgets.findIndex(
+            (w) => w.id === payload.id,
+        );
+        if (widgetIndex !== -1) signalGraphStore.widgets.splice(widgetIndex, 1);
+
+        // Remove its emitter channels and any connection targeting it.
+        for (const emit of widget.emitters.keys()) {
+            signalGraphStore.channels.delete(`${widget.id}:${emit}`);
+        }
+        for (const channel of signalGraphStore.channels.values()) {
+            channel.targets.delete(payload.id);
+        }
+
+        // Remove its layout entry.
+        const layoutIndex = signalGraphStore.layouts.findIndex(
+            (l) => l.i === payload.id,
+        );
+        if (layoutIndex !== -1) signalGraphStore.layouts.splice(layoutIndex, 1);
+
+        // Clear active selection if it pointed at the removed widget.
+        if (signalGraphStore.activeWidgetId === payload.id) {
+            signalGraphStore.activeWidgetId = null;
+        }
+    }
+
+    async function handleUpdateLayout(payload: UpdateLayoutPayload) {
+        signalGraphStore.layouts = payload.layout.map((item) => ({
+            ...item,
+        })) as WidgetLayoutItem[];
     }
 
     async function handleActivateWidget(payload: string) {
@@ -196,6 +246,8 @@ export function SignalGraphHandle() {
     useEffect(() => {
         const disposes = [
             command.handle("widgets.add", handleAddWidget),
+            command.handle("widgets.remove", handleRemoveWidget),
+            command.handle("widgets.layout.update", handleUpdateLayout),
             command.handle("widgets.activate", handleActivateWidget),
             command.handle("widgets.emits.toggle", handleToggleEmits),
             command.handle(

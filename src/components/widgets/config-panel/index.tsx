@@ -1,6 +1,7 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
 import { observer } from "mobx-react";
 import { Drawer } from "#/components/drawer";
+import { Button } from "#/components/ui/button";
 import { Collapsible } from "#/components/ui/collapsible";
 import type { SignalName } from "#/components/widgets/types/signals";
 import type { SignalConfig } from "#/components/widgets/types/widgets";
@@ -15,6 +16,12 @@ export const ConfigPanel = observer(function ConfigPanel() {
 
     function onNameChange(name: string) {
         actions.widgets.config.label({ id: widget.id, label: name });
+    }
+
+    function onRemove() {
+        if (!widget) return;
+        actions.widgets.remove({ id: widget.id });
+        actions.drawer.close();
     }
 
     function onToggleEmits(signal: SignalName) {
@@ -60,7 +67,14 @@ export const ConfigPanel = observer(function ConfigPanel() {
             <Drawer.Header>
                 <Drawer.Title>Config Panel</Drawer.Title>
 
-                <Drawer.Close />
+                <div className="flex items-center gap-2">
+                    <Button variant="destructive" size="sm" onClick={onRemove}>
+                        <Trash2 size={14} />
+                        Remove
+                    </Button>
+
+                    <Drawer.Close />
+                </div>
             </Drawer.Header>
 
             <Drawer.Content>

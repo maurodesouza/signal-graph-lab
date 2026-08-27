@@ -8,7 +8,27 @@ import type {
 } from "#/components/widgets/types/widgets";
 import type { Action } from "#/lib/command";
 
-export type AddWidgetPayload = Pick<WidgetInstance, "type" | "label">;
+export type WidgetLayoutItem = {
+    i: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    minW?: number;
+    minH?: number;
+};
+
+export type AddWidgetPayload = Pick<WidgetInstance, "type" | "label"> & {
+    layout?: Pick<WidgetLayoutItem, "x" | "y" | "w" | "h">;
+};
+
+export type RemoveWidgetPayload = {
+    id: string;
+};
+
+export type UpdateLayoutPayload = {
+    layout: WidgetLayoutItem[];
+};
 
 export type ToggleEmitsPayload = {
     id: string;
@@ -58,7 +78,12 @@ declare module "#/lib/command/global" {
     interface Actions {
         widgets: {
             add: Action<AddWidgetPayload>;
+            remove: Action<RemoveWidgetPayload>;
             activate: Action<string>;
+
+            layout: {
+                update: Action<UpdateLayoutPayload>;
+            };
 
             emits: {
                 toggle: Action<ToggleEmitsPayload>;

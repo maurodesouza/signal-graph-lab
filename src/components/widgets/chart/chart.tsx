@@ -54,7 +54,10 @@ export const Chart = observer(function Chart(props: WidgetProps) {
                         <strong>Chart</strong>
                     </span>
 
-                    <Widget.Actions.Edit />
+                    <span className="flex items-center gap-1">
+                        <Widget.Actions.Edit />
+                        <Widget.Actions.Remove />
+                    </span>
                 </Widget.Header>
                 <Widget.View>
                     <ReactECharts

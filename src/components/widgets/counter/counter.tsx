@@ -34,7 +34,10 @@ export const Counter = observer(function Counter(props: WidgetProps) {
                         <strong>Counter</strong>
                     </span>
 
-                    <Widget.Actions.Edit />
+                    <span className="flex items-center gap-1">
+                        <Widget.Actions.Edit />
+                        <Widget.Actions.Remove />
+                    </span>
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>

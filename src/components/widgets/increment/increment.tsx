@@ -26,7 +26,10 @@ export const Increment = observer(function Increment(props: WidgetProps) {
                         <strong>Increment</strong>
                     </span>
 
-                    <Widget.Actions.Edit />
+                    <span className="flex items-center gap-1">
+                        <Widget.Actions.Edit />
+                        <Widget.Actions.Remove />
+                    </span>
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>

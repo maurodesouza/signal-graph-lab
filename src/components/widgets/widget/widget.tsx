@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import type React from "react";
 import { createContext, useContext, useState } from "react";
 import { Button } from "#/components/ui/button";
@@ -38,9 +39,9 @@ function WidgetProvider(props: React.PropsWithChildren<WidgetProviderProps>) {
     );
 }
 
-const Container = twx.div`flex flex-col w-full aspect-video rounded-md border border-gray-400`;
+const Container = twx.div`flex flex-col w-full h-full rounded-md border border-gray-400 bg-white overflow-hidden`;
 
-const Header = twx.div`flex items-center justify-between p-2 border-b border-gray-400`;
+const Header = twx.div`flex items-center justify-between gap-2 p-2 border-b border-gray-400 bg-gray-50`;
 
 const View = twx.div`flex flex-col w-full h-full`;
 
@@ -58,6 +59,25 @@ function EditButton() {
     return (
         <Button variant="ghost" size="sm" onClick={handleClick}>
             Edit
+        </Button>
+    );
+}
+
+function RemoveButton() {
+    const { id } = useWidget();
+
+    function handleClick() {
+        actions.widgets.remove({ id });
+    }
+
+    return (
+        <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={handleClick}
+            aria-label="Remove widget"
+        >
+            <Trash2 size={14} />
         </Button>
     );
 }
@@ -80,5 +100,6 @@ export const Widget = {
 
     Actions: {
         Edit: EditButton,
+        Remove: RemoveButton,
     },
 };

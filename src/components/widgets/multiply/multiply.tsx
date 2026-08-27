@@ -26,7 +26,10 @@ export const Multiply = observer(function Multiply(props: WidgetProps) {
                         <strong>Multiply</strong>
                     </span>
 
-                    <Widget.Actions.Edit />
+                    <span className="flex items-center gap-1">
+                        <Widget.Actions.Edit />
+                        <Widget.Actions.Remove />
+                    </span>
                 </Widget.Header>
                 <Widget.View>
                     <Widget.Centered>
