@@ -28,11 +28,12 @@ const DEFAULT_GRID = { x: 0, y: 0, w: 4, h: 6, minW: 2, minH: 3 };
 export const WidgetsRender = observer(function WidgetsRender() {
     const children = signalGraphStore.widgets.map((widget) => {
         const Render = getWidgetDefinition(widget.type).render;
+        const stored = signalGraphStore.layouts.find((l) => l.i === widget.id);
         return (
             <div
                 key={widget.id}
                 className="rgl-widget h-full"
-                data-grid={DEFAULT_GRID}
+                data-grid={stored ?? DEFAULT_GRID}
             >
                 <Render id={widget.id} />
             </div>
