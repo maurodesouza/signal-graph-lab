@@ -62,12 +62,38 @@ Then open the printed local URL. Add widgets from the form, enable an emitter on
 
 ```bash
 pnpm dev       # start the dev server (port 3000)
-pnpm build     # production build
+pnpm build     # production build (SPA mode + postbuild for GitHub Pages)
 pnpm preview   # preview the production build
 pnpm lint      # lint with Biome
 pnpm format    # format with Biome
 pnpm check     # lint + format check
 ```
+
+## Deployment (GitHub Pages)
+
+The app is configured for static hosting on GitHub Pages at
+`https://maurodesouza.github.io/signal-graph-lab/`.
+
+- **SPA mode**: `vite.config.ts` enables TanStack Start's SPA mode
+  (`spa: { enabled: true }`), which builds a static `_shell.html` instead of an
+  SSR server.
+- **Base path**: `base: '/signal-graph-lab/'` prefixes all asset URLs, and
+  `router: { basepath: '/signal-graph-lab' }` sets `TSS_ROUTER_BASEPATH` so the
+  router knows it's mounted at a subpath.
+- **Postbuild**: `scripts/prepare-pages.mjs` copies `_shell.html` to
+  `index.html` (GitHub Pages entry point) and `404.html` (SPA fallback for
+  direct access / refresh on client-side routes).
+- **CI/CD**: `.github/workflows/deploy.yml` builds and deploys automatically on
+  every push to `main`.
+
+### One-time setup
+
+Before the first deployment, enable Pages in the repo settings:
+
+1. Go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+
+No further configuration is needed — the workflow handles the rest.
 
 ## Tech stack
 
