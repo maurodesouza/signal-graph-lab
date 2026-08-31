@@ -1,9 +1,15 @@
 import { computed, observable } from "mobx";
+import type { WidgetLayoutItem } from "../components/handles/signal-graph/signal-graph-actions";
 import type { SignalName } from "../components/widgets/types/signals";
-import type { WidgetInstance } from "../components/widgets/types/widgets";
+import type {
+    SignalConfig,
+    WidgetInstance,
+} from "../components/widgets/types/widgets";
 
 type ChannelTarget = {
     widgetId: string;
+    /** Per-connection receive config (e.g. counter multiplier, chart maxPoints). */
+    config: SignalConfig;
 };
 
 type Channel = {
@@ -17,6 +23,7 @@ type Channel = {
 class SignalGraphStore {
     @observable accessor widgets: WidgetInstance[] = [];
     @observable accessor channels: Map<string, Channel> = new Map();
+    @observable accessor layouts: WidgetLayoutItem[] = [];
 
     @observable accessor activeWidgetId: string | null = null;
 
