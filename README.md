@@ -1,194 +1,84 @@
-Welcome to your new TanStack Start app!
+# Signal Graph Lab (experimental)
 
-# Getting Started
+A personal laboratory exploring how to make components communicate with each other through events **without either side knowing about the other**. The idea is validated through a widget dashboard where you can create, configure, and wire components together via signal channels.
 
-To run this application:
+## Overview
+
+This repository is a personal laboratory to experiment with decoupled, event-driven component communication. The core question it tries to answer is:
+
+> How can component A send a message to component B when neither knows the other exists?
+
+To answer that, the project introduces a **signal graph** — a dashboard where widgets emit and receive typed signals through named channels. Widgets never import or reference each other; they only declare what they `emits` and what they `receives`, and the graph routes payloads between them at runtime.
+
+Under the hood, all application actions flow through a centralized, framework-agnostic command system so that components stay fully decoupled. That system is developed and documented in a separate lab: [**commands-lab**](https://github.com/maurodesouza/commands-lab). This repo focuses on the component-communication experiment itself, not the command API.
+
+This is not a package or product. It's a playground to evaluate API designs, ergonomics, and pitfalls.
+
+## The simulation
+
+The lab is demonstrated through a dashboard built from composable **widgets**. Each widget is self-contained and declares its contract:
+
+- `emits` — the signals it can send, each with an optional config schema (e.g. an `increment` widget emits an `increment: number` signal with a `step` config).
+- `receives` — the signals it can listen to, each with an optional config schema (e.g. a `counter` widget receives `increment` with a `multiplier` config).
+- `on` — one typed handler per received signal, operating only on the widget's own `state` and the per-binding `config`.
+
+Widgets never reference each other. Instead, the user wires them together by opening **channels**: when a widget enables an emitter, a channel is created for `widgetId:signal`; other widgets can then subscribe to that channel. When a signal is dispatched, the graph forwards the payload to every subscribed target, invoking each target's handler with its own receive config.
+
+```
+[Increment] --increment--> channel(increment) --+--> [Counter]  (multiplier: 2)
+                                                +--> [Chart]    (renders the value)
+```
+
+Built-in widgets include `counter`, `increment`, `decrement`, `multiply`, `divide`, `round`, and `chart` — enough to assemble small data-flow graphs and observe how a value produced in one place propagates to completely decoupled consumers.
+
+## Architecture
+
+### Widgets (`src/components/widgets/`)
+
+Each widget is a folder with a `*-definition.tsx` (its typed contract + handlers) and a render component. Definitions use module augmentation to register their signals on the global `Signals` interface, so the payload type of a signal is declared exactly once by the emitter and inferred for free on the receiver side.
+
+### Signal graph store (`src/stores/signal-graph-store.ts`)
+
+A MobX store holding the widget instances, the channel map, and the active widget. Widgets reactively read their own slice; the graph mutates channels and forwards payloads between emitters and receivers.
+
+### Handles (`src/components/handles/`)
+
+Thin adapters that connect the command system to the application logic. `SignalGraphHandle` owns the graph behavior (adding widgets, toggling emitters/channels, updating configs, routing signals), while `DrawerHandle` owns the side drawer. UI rendering stays out of handles — they only react to dispatched actions and update the store.
+
+### Command system
+
+The underlying command/dispatch layer that keeps components decoupled is developed and documented in [**commands-lab**](https://github.com/maurodesouza/commands-lab). See that repo for the API design, transitions, instance registry, and rationale.
+
+## Getting started
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-# Building For Production
+Then open the printed local URL. Add widgets from the form, enable an emitter on one, subscribe a receiver to its channel, and trigger the emitter to watch the payload propagate through the graph.
 
-To build this application for production:
-
-```bash
-pnpm build
-```
-
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
+## Scripts
 
 ```bash
-pnpm lint
-pnpm format
-pnpm check
+pnpm dev       # start the dev server (port 3000)
+pnpm build     # production build
+pnpm preview   # preview the production build
+pnpm lint      # lint with Biome
+pnpm format    # format with Biome
+pnpm check     # lint + format check
 ```
 
+## Tech stack
 
+- [TanStack Start](https://tanstack.com/start) + [TanStack Router](https://tanstack.com/router) (file-based routing)
+- [React 19](https://react.dev)
+- [MobX](https://mobx.js.org) for observable state
+- [Tailwind CSS v4](https://tailwindcss.com) for styling
+- [Biome](https://biomejs.dev) for linting and formatting
+- [RJSF](https://rjsf-team.github.io/react-jsonschema-form/) for schema-driven widget config forms
+- [ECharts](https://echarts.apache.org) for the chart widget
 
-## Routing
+## Status
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+This is not a package or product. It's a playground to evaluate API designs, ergonomics, and pitfalls around event-driven component communication.
